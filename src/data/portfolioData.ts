@@ -12,20 +12,137 @@ export const PERSONAL_INFO = {
   avatarUrl: "https://avatars.githubusercontent.com/u/278432269?v=4",
   bio: "MCA student at BMSCE, Bengaluru, exploring AI/ML, software development, computer vision, and creative projects through hands-on work.",
   stats: [
-    { label: "Public Repositories", value: "8" },
-    { label: "Live Cloud Deploys", value: "6" },
-    { label: "Core Domains", value: "AI/CV • Systems • Games • AgriTech" },
+    { label: "Public Repositories", value: "13" },
+    { label: "Live Cloud Deploys", value: "8" },
+    { label: "Core Domains", value: "AI/CV • RAG • Systems • Games" },
     { label: "Degree Track", value: "MCA (Sem 3)" }
   ],
   skills: {
-    ai_ml: ["YOLOv8", "Random Forest", "Mamdani Fuzzy Logic", "OpenCV", "ResNet50V2", "TensorFlow / Keras", "Test-Time Augmentation (TTA)", "Grad-CAM", "LangChain", "Groq Llama 3.2", "HuggingFace Embeddings", "FAISS Vector Search", "Uncertainty Calibration"],
-    web_systems: ["TypeScript", "React", "Next.js", "Vite", "Tailwind CSS", "Node.js", "Python", "FastAPI", "Streamlit", "HTML5 / CSS3", "REST APIs"],
+    ai_ml: ["Faster R-CNN (ResNet50-FPN)", "YOLOv8", "Random Forest", "Mamdani Fuzzy Logic", "OpenCV", "ResNet50V2", "TensorFlow / Keras", "Test-Time Augmentation (TTA)", "Grad-CAM", "LangChain", "Groq Llama 3.2", "Google Gemini API", "HuggingFace Embeddings", "FAISS & ChromaDB", "TF-IDF & Cosine Similarity", "Uncertainty Calibration"],
+    web_systems: ["TypeScript", "React", "Next.js", "Vite", "Tailwind CSS", "Node.js", "Python", "FastAPI", "Streamlit", "python-telegram-bot", "HTML5 / CSS3", "REST APIs"],
     backend_cloud: ["SQLite", "Firebase", "Supabase", "Git & GitHub", "Vercel", "GitHub Pages", "LocalStorage Session API"],
     interactive_game: ["Godot Engine 4", "GDScript", "Top-Down Combat AI", "2D Physics Controller", "TileMaps & StateMachines", "WebGL Export", "Score Persistor"]
   }
 };
 
 export const PROJECTS_DATA: Project[] = [
+  {
+    id: "coffeeestate-ai",
+    name: "CoffeeEstate-AI",
+    tagline: "Full-stack coffee estate operations, spatial mapping & Faster R-CNN / YOLOv8 cherry ripeness platform",
+    category: "AI_CV",
+    categoryName: "AI & Agriculture",
+    problem: "Small, densely packed coffee cherries on branches are difficult to detect accurately with generic object detectors, and estate managers also need section-level ripeness tracking, harvest scheduling, and data-driven worker allocation.",
+    solution: "Engineered a full-stack estate operations and computer-vision platform (V2) powered by a custom Faster R-CNN (ResNet50-FPN) detector with small-cherry anchor tuning (16–256px) alongside YOLOv8, paired with Leaflet section mapping, Recharts analytics, harvest operation tracking, deterministic labour optimisation, and worker roster management.",
+    builtDetails: [
+      "Custom Faster R-CNN (ResNet50-FPN) detector with 6-class FastRCNNPredictor head (5 cherry classes + background) and dense-cherry AnchorGenerator (16, 32, 64, 128, 256), supported alongside YOLOv8",
+      "Excludes low-visibility/occluded detections from the evaluable ripeness denominator for reliable maturity scoring",
+      "Estate & Section management with Leaflet spatial mapping, analysis freshness tracking, and Recharts ripeness analytics",
+      "Harvest Operations lifecycle (not_started -> in_progress -> paused -> completed) with daily kg logs and CSV export",
+      "Deterministic Labour Optimisation engine allocating workers via section acreage, ripeness urgency, freshness, and remaining harvest workload",
+      "User authentication, worker attendance & assignment history, and live CUDA GPU / CPU model diagnostics"
+    ],
+    techStack: ["Python", "Faster R-CNN", "ResNet50-FPN", "YOLOv8", "PyTorch", "torchvision", "FastAPI", "React", "TypeScript", "Vite", "Tailwind CSS", "Leaflet", "Recharts", "SQLite"],
+    githubUrl: "https://github.com/adithhn12/CoffeeEstate-AI-V2",
+    featured: true,
+    metrics: [
+      { label: "Primary Model", value: "Faster R-CNN (ResNet50-FPN)" },
+      { label: "Detection Classes", value: "5 cherry classes + bg" },
+      { label: "Operations", value: "Estates · Harvest · Labour" },
+      { label: "API Modules", value: "9 FastAPI Route Modules" }
+    ],
+    architecture: {
+      inputs: ["Branch Photographs", "Estate & Section Maps (Leaflet)", "Worker Roster & Daily Harvest Logs"],
+      coreEngine: "React/Vite UI -> FastAPI (9 Routers) -> Faster R-CNN / YOLOv8 VisionService -> Labour Optimiser & Harvest Service -> SQLite",
+      outputs: ["5-Class Ripeness Analytics", "Largest-Remainder Worker Allocations", "Harvest Progress & CSV Reports"],
+      components: [
+        "ml/model_frcnn.py & train_frcnn.py — Faster R-CNN ResNet50-FPN with custom small-object anchors",
+        "backend/app/services/vision_service.py — Dual Faster R-CNN & YOLOv8 inference and maturity interpreter",
+        "backend/app/services/labour_service.py — Urgency-weighted largest-remainder worker allocation",
+        "backend/app/routes/ — analysis, analytics, auth, estates, harvest, health, labour, settings, workers",
+        "frontend/src/pages/ — Dashboard, EstateSections, RipenessAnalysis, RipenessAnalytics, HarvestOperations, LabourOptimisation, WorkerManagement",
+        "scripts/verify_regression.py & backend/tests/run_tests.py — automated test & regression suite"
+      ]
+    },
+    codeSnippet: {
+      language: "python",
+      title: "ml/model_frcnn.py · Faster R-CNN (ResNet50-FPN)",
+      code: `from torchvision.models.detection import fasterrcnn_resnet50_fpn
+from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
+from torchvision.models.detection.rpn import AnchorGenerator
+
+def build_fasterrcnn(num_classes: int = 6, min_size: int = 640, max_size: int = 800):
+    # Custom small anchors for dense coffee cherry objects
+    anchor_generator = AnchorGenerator(
+        sizes=((16,), (32,), (64,), (128,), (256,)),
+        aspect_ratios=((0.5, 1.0, 2.0),) * 5,
+    )
+    model = fasterrcnn_resnet50_fpn(
+        pretrained=True,
+        trainable_backbone_layers=3,
+        min_size=min_size,
+        max_size=max_size,
+        rpn_anchor_generator=anchor_generator,
+        box_detections_per_img=500,
+    )
+    in_features = model.roi_heads.box_predictor.cls_score.in_features
+    model.roi_heads.box_predictor = FastRCNNPredictor(in_features, num_classes)
+    return model`
+    },
+    highlights: [
+      "Upgraded vision pipeline to Faster R-CNN (ResNet50-FPN) with custom 16–256px anchors for dense, small coffee cherries alongside YOLOv8",
+      "Deterministic labour optimiser allocates workers across sections using ripeness urgency, freshness, and remaining harvest kg",
+      "Full harvest lifecycle tracking with daily picker attendance, kg logs, CSV export, and Leaflet section mapping",
+      "Verified with backend unit tests and zero-drift prediction regression checks"
+    ]
+  },
+  {
+    id: "researchmate-ai",
+    name: "ResearchMate AI",
+    tagline: "Full-stack academic literature review & multi-document RAG platform with ChromaDB and Gemini",
+    category: "AI_CV",
+    categoryName: "Generative AI & Multi-Doc RAG",
+    problem: "Synthesizing dozens of peer-reviewed PDFs, comparing methodologies across papers, identifying research gaps, and drafting formatted literature reviews is slow and error-prone without grounded citations.",
+    solution: "Built an end-to-end academic research platform that ingests multi-file PDFs via PyMuPDF, indexes all-MiniLM-L6-v2 embeddings in ChromaDB, and powers grounded multi-document RAG chat with clickable [Paper Title, p. X] citations, 9-axis comparison matrices, gap analysis, and 8-section DOCX/PDF literature review export.",
+    builtDetails: [
+      "Multi-file PDF ingestion with PyMuPDF text extraction, sliding-window chunking, and bibliographic metadata parsing",
+      "Persistent ChromaDB vector indexing with HuggingFace all-MiniLM-L6-v2 embeddings and per-project isolation",
+      "Grounded multi-document RAG assistant returning clickable [Paper Title, p. X] citation snippets",
+      "9-dimension Paper Comparison Matrix and Gap Analyzer separating explicit author limitations from AI-inferred gaps",
+      "Automated 8-section Literature Review generator with in-place editing and Word (.docx) / PDF (ReportLab) export"
+    ],
+    techStack: ["Python", "FastAPI", "React", "Tailwind CSS", "ChromaDB", "HuggingFace Embeddings", "Google Gemini", "PyMuPDF", "SQLite", "Recharts"],
+    githubUrl: "https://github.com/adithhn12/ResearchMate-AI",
+    liveUrl: "https://researchmate-ai-dusky.vercel.app",
+    featured: true,
+    metrics: [
+      { label: "Vector Store", value: "ChromaDB (all-MiniLM-L6-v2)" },
+      { label: "Comparison Axes", value: "9 Academic Dimensions" },
+      { label: "Export Formats", value: "DOCX (python-docx) & PDF" }
+    ],
+    architecture: {
+      inputs: ["Multi-File Academic PDFs", "Research Inquiry / Selected Papers", "Project Scope"],
+      coreEngine: "PyMuPDF Extraction -> Sliding-Window Chunker -> ChromaDB Vector Store -> Gemini Grounded Synthesis",
+      outputs: ["Cited RAG Answers [Paper, p. X]", "9-Axis Comparison Matrix", "8-Section Literature Review (DOCX/PDF)"],
+      components: [
+        "backend/app/services/pdf_service.py — PyMuPDF extraction & metadata",
+        "backend/app/services/vector_store.py — ChromaDB & all-MiniLM-L6-v2 indexing",
+        "backend/app/services/gemini_service.py — RAG, comparisons, gap analysis & reviews",
+        "backend/app/services/export_service.py — python-docx & ReportLab exporters",
+        "frontend/src/pages/ — Dashboard, Library, Assistant, Comparison, GapAnalyzer, LiteratureReview"
+      ]
+    },
+    highlights: [
+      "Every RAG claim is grounded with clickable [Paper Title, p. X] source snippets",
+      "Cross-evaluates papers across 9 structured dimensions from objectives to future directions",
+      "Generates editable 8-section APA-referenced literature reviews exported to DOCX and PDF"
+    ],
+    codeSnippet: {
+      language: "text",
+      title: "Multi-Doc RAG & Synthesis Pipeline",
+      code: `PDF Upload -> Text Extraction (PyMuPDF) -> Sliding-Window Chunking\n  -> Embeddings (all-MiniLM-L6-v2) -> ChromaDB Vector Store\n  -> Top-K Similarity Retrieval -> Gemini Grounded Synthesis\n  -> Clickable [Paper Title, p. X] Citations | 9-Axis Matrix | DOCX/PDF Export`
+    }
+  },
   {
     id: "tales-of-everwood",
     name: "Tales of Everwood",
@@ -46,7 +163,6 @@ export const PROJECTS_DATA: Project[] = [
     githubUrl: "https://github.com/adithhn12/Tales-of-Everwood",
     liveUrl: "https://renrun12.itch.io/tales-of-everwood",
     downloadUrl: "https://renrun12.itch.io/tales-of-everwood",
-    imageUrl: "/tales-of-everwood-cover.png",
     featured: true,
     metrics: [
       { label: "Engine", value: "Godot Engine 4.x" },
@@ -116,72 +232,6 @@ func movement_loop() -> void:
 	move_direction.x = int(Input.is_action_pressed("right")) - int(Input.is_action_pressed("left"))
 	move_direction.y = int(Input.is_action_pressed("down")) - int(Input.is_action_pressed("up"))
 	velocity = move_direction.normalized() * speed
-	move_and_slide()`
-    }
-  },
-  {
-    id: "skyrunner",
-    name: "SkyRunner",
-    tagline: "2D Platformer Engine & Exploration Game built with Godot & GDScript",
-    category: "GAMES_WEB",
-    categoryName: "Interactive Systems & Game Engine",
-    problem: "Building a responsive 2D platformer requires custom GDScript player physics, collectible collision handling, level progression, high-score tracking, and browser WebGL optimization.",
-    solution: "Developed SkyRunner in Godot Engine using GDScript. Features 2D exploration-based levels, collectible coin tracking (`coin.gd`), local high-score saving (`high_scores.gd`), animated player state machines (`player.gd`), and an HTML5 WebGL export hosted on GitHub Pages.",
-    builtDetails: [
-      "Custom player character controller in GDScript (`player.gd`) with responsive jump & movement physics",
-      "Collectible coin logic (`coin.gd`) updating real-time score counters during exploration",
-      "Local high-score tracking & disk persistor (`high_scores.gd`) for score saving",
-      "Optimized WebGL HTML5 export deployed on GitHub Pages for instant browser playability"
-    ],
-    techStack: ["Godot Engine", "GDScript", "2D Physics", "WebGL HTML5", "GitHub Pages"],
-    githubUrl: "https://github.com/adithhn12/SkyRunner",
-    liveUrl: "https://adithhn12.github.io/SkyRunner/",
-    featured: true,
-    metrics: [
-      { label: "Engine", value: "Godot Engine" },
-      { label: "Language", value: "GDScript (player.gd, coin.gd)" },
-      { label: "Export Target", value: "Browser WebGL (GitHub Pages)" }
-    ],
-    architecture: {
-      inputs: ["Keyboard Controls", "TileMap Collisions"],
-      coreEngine: "Godot 2D Physics Loop -> GDScript Character & Collectible Logic -> High Score Saver",
-      outputs: ["Rendered WebGL Canvas (60FPS)", "Collectible State", "Local High Scores"]
-    },
-    highlights: [
-      "Playable directly in any modern web browser via WebGL export",
-      "Local high-score tracking and persistent save system",
-      "Hosted live on GitHub Pages"
-    ],
-    codeSnippet: {
-      language: "gdscript",
-      title: "player.gd",
-      code: `extends CharacterBody2D
-
-const SPEED = 220.0
-const JUMP_VELOCITY = -400.0
-const GRAVITY = 980.0
-
-var double_jump_available = true
-
-func _physics_process(delta):
-	if not is_on_floor():
-		velocity.y += GRAVITY * delta
-	else:
-		double_jump_available = true
-
-	if Input.is_action_just_pressed("ui_accept"):
-		if is_on_floor():
-			velocity.y = JUMP_VELOCITY
-		elif double_jump_available:
-			velocity.y = JUMP_VELOCITY * 0.85
-			double_jump_available = false
-
-	var direction = Input.get_axis("ui_left", "ui_right")
-	if direction:
-		velocity.x = move_toward(velocity.x, direction * SPEED, 25.0)
-	else:
-		velocity.x = move_toward(velocity.x, 0, 30.0)
-
 	move_and_slide()`
     }
   },
@@ -296,6 +346,72 @@ def create_docuchat_pipeline(raw_text):
     }
   },
   {
+    id: "skyrunner",
+    name: "SkyRunner",
+    tagline: "2D Platformer Engine & Exploration Game built with Godot & GDScript",
+    category: "GAMES_WEB",
+    categoryName: "Interactive Systems & Game Engine",
+    problem: "Building a responsive 2D platformer requires custom GDScript player physics, collectible collision handling, level progression, high-score tracking, and browser WebGL optimization.",
+    solution: "Developed SkyRunner in Godot Engine using GDScript. Features 2D exploration-based levels, collectible coin tracking (`coin.gd`), local high-score saving (`high_scores.gd`), animated player state machines (`player.gd`), and an HTML5 WebGL export hosted on GitHub Pages.",
+    builtDetails: [
+      "Custom player character controller in GDScript (`player.gd`) with responsive jump & movement physics",
+      "Collectible coin logic (`coin.gd`) updating real-time score counters during exploration",
+      "Local high-score tracking & disk persistor (`high_scores.gd`) for score saving",
+      "Optimized WebGL HTML5 export deployed on GitHub Pages for instant browser playability"
+    ],
+    techStack: ["Godot Engine", "GDScript", "2D Physics", "WebGL HTML5", "GitHub Pages"],
+    githubUrl: "https://github.com/adithhn12/SkyRunner",
+    liveUrl: "https://adithhn12.github.io/SkyRunner/",
+    featured: true,
+    metrics: [
+      { label: "Engine", value: "Godot Engine" },
+      { label: "Language", value: "GDScript (player.gd, coin.gd)" },
+      { label: "Export Target", value: "Browser WebGL (GitHub Pages)" }
+    ],
+    architecture: {
+      inputs: ["Keyboard Controls", "TileMap Collisions"],
+      coreEngine: "Godot 2D Physics Loop -> GDScript Character & Collectible Logic -> High Score Saver",
+      outputs: ["Rendered WebGL Canvas (60FPS)", "Collectible State", "Local High Scores"]
+    },
+    highlights: [
+      "Playable directly in any modern web browser via WebGL export",
+      "Local high-score tracking and persistent save system",
+      "Hosted live on GitHub Pages"
+    ],
+    codeSnippet: {
+      language: "gdscript",
+      title: "player.gd",
+      code: `extends CharacterBody2D
+
+const SPEED = 220.0
+const JUMP_VELOCITY = -400.0
+const GRAVITY = 980.0
+
+var double_jump_available = true
+
+func _physics_process(delta):
+	if not is_on_floor():
+		velocity.y += GRAVITY * delta
+	else:
+		double_jump_available = true
+
+	if Input.is_action_just_pressed("ui_accept"):
+		if is_on_floor():
+			velocity.y = JUMP_VELOCITY
+		elif double_jump_available:
+			velocity.y = JUMP_VELOCITY * 0.85
+			double_jump_available = false
+
+	var direction = Input.get_axis("ui_left", "ui_right")
+	if direction:
+		velocity.x = move_toward(velocity.x, direction * SPEED, 25.0)
+	else:
+		velocity.x = move_toward(velocity.x, 0, 30.0)
+
+	move_and_slide()`
+    }
+  },
+  {
     id: "aquasphere",
     name: "AquaSphere AI",
     tagline: "Role-Based Water Resource Management Platform for Citizens, Field Workers & BWSSB Managers",
@@ -364,6 +480,90 @@ def create_docuchat_pipeline(raw_text):
     ]
   },
   {
+    id: "smartsnap-hybrid",
+    name: "SmartSnap",
+    tagline: "Hybrid image quality assessment with computer vision, Random Forest regression, and fuzzy logic",
+    category: "AI_CV",
+    categoryName: "Computer Vision & AI",
+    problem: "Assessing whether a photograph should be kept, recovered, or retaken requires combining perceptual quality estimates with interpretable evidence of image defects.",
+    solution: "Combines OpenCV image analysis with a locally trained Random Forest model that estimates perceptual quality, then applies Mamdani fuzzy logic to produce a 0–100 score and KEEP, RECOVER, or RETAKE recommendation.",
+    builtDetails: [
+      "OpenCV analysis for blur, exposure, contrast, noise, composition, and category-aware face evidence",
+      "Random Forest regression trained on KonIQ-10k to estimate mean opinion score (MOS)",
+      "Mamdani fuzzy inference combines the MOS estimate with direct defect signals",
+      "React interface with image upload, analysis results, and a simulation playground"
+    ],
+    techStack: ["Python", "FastAPI", "OpenCV", "scikit-learn", "scikit-fuzzy", "React", "Vite", "Recharts"],
+    githubUrl: "https://github.com/adithhn12/SmartSnap-Hybrid",
+    liveUrl: "https://smart-snap-hybrid.vercel.app",
+    featured: true,
+    metrics: [
+      { label: "Model", value: "Random Forest · KonIQ-10k MOS" },
+      { label: "Decision Engine", value: "Mamdani Fuzzy Logic" },
+      { label: "Recommendations", value: "KEEP · RECOVER · RETAKE" }
+    ],
+    architecture: {
+      inputs: ["Uploaded Photograph", "Image Category", "CV Quality Measures"],
+      coreEngine: "OpenCV Analysis + Random Forest MOS Estimate -> Category-Aware Mamdani Fuzzy Inference",
+      outputs: ["Quality Score (0–100)", "KEEP / RECOVER / RETAKE", "Defect Diagnostics"],
+      components: ["frontend/ — React + Vite analysis and simulation UI", "backend/app.py — FastAPI entry point", "backend/image_processing/ — OpenCV feature extraction", "backend/ml/ — training, evaluation, and prediction", "backend/fuzzy/ — Mamdani decision engines", "backend/services/analysis_service.py — analysis integration"]
+    },
+    codeSnippet: {
+      language: "python",
+      title: "Conceptual Analysis Flow · Python",
+      code: `# Conceptual outline of the repository's analysis flow\ncv_evidence = opencv_analysis(image, category)\nmos_estimate = random_forest_mos(image)\nrecommendation = mamdani_hybrid_decision(\n    mos=mos_estimate,\n    blur=cv_evidence.blur,\n    noise=cv_evidence.noise,\n    composition=cv_evidence.composition,\n    category=category,\n)\nreturn quality_score, recommendation, cv_evidence`
+    },
+    highlights: [
+      "Combines learned perceptual scoring with interpretable image-quality signals",
+      "Uses explicit blur and noise evidence to avoid hiding severe defects in an average score",
+      "Applies face evidence only to portrait and group-photo categories"
+    ]
+  },
+  {
+    id: "schemesathi-ai",
+    name: "SchemeSathi AI",
+    tagline: "Multilingual Telegram bot for exploring 4,693 Indian government schemes with structured eligibility checks",
+    category: "SMART_SYSTEMS",
+    categoryName: "Civic Tech & Conversational AI",
+    problem: "Information about Indian Central and State public benefit schemes is scattered across portals, making it hard for citizens to check eligibility criteria, compare benefits, and track household documents.",
+    solution: "Built a conversational Telegram bot backed by a 4,693-scheme dataset, deterministic structured eligibility filtering (age, income, state, gender, disability, BPL, social category, occupation), local TF-IDF cosine similarity recommendations, and English/Kannada/Hindi UI.",
+    builtDetails: [
+      "Deterministic structured eligibility checks across age, income, state, gender, residence, disability, BPL, and occupation",
+      "Local TF-IDF and cosine similarity engine for scheme recommendations and FAQ retrieval",
+      "Multilingual interface supporting English, Kannada (ಕನ್ನಡ), and Hindi (हिन्दी) via /language",
+      "Paginated household document-readiness checklists and SQLite-scoped user profiles with /delete_profile privacy control"
+    ],
+    techStack: ["Python", "python-telegram-bot", "scikit-learn", "TF-IDF", "pandas", "SQLite"],
+    githubUrl: "https://github.com/adithhn12/SchemeSathi-AI",
+    featured: true,
+    metrics: [
+      { label: "Scheme Catalogue", value: "4,693 Indian Schemes" },
+      { label: "Languages", value: "English · ಕನ್ನಡ · हिन्दी" },
+      { label: "Retrieval Engine", value: "TF-IDF + Cosine Similarity" }
+    ],
+    architecture: {
+      inputs: ["Telegram User Profile & Query", "Language Preference (EN/KN/HI)", "4,693-Record Schemes CSV"],
+      coreEngine: "python-telegram-bot Router -> Structured Eligibility Filter -> TF-IDF Similarity Ranker -> SQLite State",
+      outputs: ["Verified-Check Scheme Cards", "Document-Readiness Checklist", "Multilingual Guidance"],
+      components: [
+        "schemesathi.py — Telegram bot entrypoint & command handlers",
+        "data/Schemes.csv — 4,693 Indian Central & State scheme records",
+        "training/train_models.py — TF-IDF & classifier model builder",
+        "SQLite store — User profiles, household members & checklists"
+      ]
+    },
+    highlights: [
+      "Excludes schemes that fail or have unknown structured profile checks for transparent filtering",
+      "Supports English, Kannada, and Hindi menus, onboarding, and document checklists",
+      "Privacy-first design requiring no Aadhaar numbers, OTPs, or sensitive document IDs"
+    ],
+    codeSnippet: {
+      language: "text",
+      title: "SchemeSathi Telegram Architecture",
+      code: `Telegram User (/start, /profile, /language)\n  -> Telegram Bot API -> SchemeSathi Python Process\n  -> Structured Eligibility Checks (age, income, state, category, BPL)\n  -> TF-IDF & Cosine Similarity Recommender (4,693 schemes)\n  -> SQLite Profile & Household Document Checklist`
+    }
+  },
+  {
     id: "retrosneaks",
     name: "RetroSneaks",
     tagline: "Modern Sneaker E-Commerce Website with LocalStorage Auth, Cart & UPI Checkout",
@@ -395,90 +595,6 @@ def create_docuchat_pipeline(raw_text):
       "Zero framework overhead with pure vanilla JavaScript",
       "LocalStorage session management for authentication and cart state",
       "Integrated UPI/QR code payment checkout screen"
-    ]
-  },
-  {
-    id: "smartsnap-hybrid",
-    name: "SmartSnap-Hybrid",
-    tagline: "Hybrid image quality assessment with computer vision, Random Forest regression, and fuzzy logic",
-    category: "AI_CV",
-    categoryName: "Computer Vision & AI",
-    problem: "Assessing whether a photograph should be kept, recovered, or retaken requires combining perceptual quality estimates with interpretable evidence of image defects.",
-    solution: "Combines OpenCV image analysis with a locally trained Random Forest model that estimates perceptual quality, then applies Mamdani fuzzy logic to produce a 0–100 score and KEEP, RECOVER, or RETAKE recommendation.",
-    builtDetails: [
-      "OpenCV analysis for blur, exposure, contrast, noise, composition, and category-aware face evidence",
-      "Random Forest regression trained on KonIQ-10k to estimate mean opinion score (MOS)",
-      "Mamdani fuzzy inference combines the MOS estimate with direct defect signals",
-      "React interface with image upload, analysis results, and a simulation playground"
-    ],
-    techStack: ["Python", "FastAPI", "OpenCV", "scikit-learn", "scikit-fuzzy", "React", "Vite", "Recharts"],
-    githubUrl: "https://github.com/adithhn12/SmartSnap-Hybrid",
-    featured: true,
-    metrics: [
-      { label: "Model", value: "Random Forest · KonIQ-10k MOS" },
-      { label: "Decision Engine", value: "Mamdani Fuzzy Logic" },
-      { label: "Recommendations", value: "KEEP · RECOVER · RETAKE" }
-    ],
-    architecture: {
-      inputs: ["Uploaded Photograph", "Image Category", "CV Quality Measures"],
-      coreEngine: "OpenCV Analysis + Random Forest MOS Estimate -> Category-Aware Mamdani Fuzzy Inference",
-      outputs: ["Quality Score (0–100)", "KEEP / RECOVER / RETAKE", "Defect Diagnostics"],
-      components: ["frontend/ — React + Vite analysis and simulation UI", "backend/app.py — FastAPI entry point", "backend/image_processing/ — OpenCV feature extraction", "backend/ml/ — training, evaluation, and prediction", "backend/fuzzy/ — Mamdani decision engines", "backend/services/analysis_service.py — analysis integration"]
-    },
-    codeSnippet: {
-      language: "python",
-      title: "Conceptual Analysis Flow · Python",
-      code: `# Conceptual outline of the repository's analysis flow\ncv_evidence = opencv_analysis(image, category)\nmos_estimate = random_forest_mos(image)\nrecommendation = mamdani_hybrid_decision(\n    mos=mos_estimate,\n    blur=cv_evidence.blur,\n    noise=cv_evidence.noise,\n    composition=cv_evidence.composition,\n    category=category,\n)\nreturn quality_score, recommendation, cv_evidence`
-    },
-    highlights: [
-      "Combines learned perceptual scoring with interpretable image-quality signals",
-      "Uses explicit blur and noise evidence to avoid hiding severe defects in an average score",
-      "Applies face evidence only to portrait and group-photo categories"
-    ]
-  },
-  {
-    id: "coffeeestate-ai",
-    name: "CoffeeEstate-AI",
-    tagline: "YOLOv8 coffee cherry ripeness analysis and harvest guidance · In progress",
-    category: "AI_CV",
-    categoryName: "AI & Agriculture",
-    problem: "Coffee growers need a faster way to assess cherry maturity from plantation images and plan selective harvesting from consistent, explainable counts.",
-    solution: "A computer-vision workflow detects coffee cherries in branch photographs, classifies maturity across five biological/visibility classes, summarizes evaluable ripeness, and gives harvesting and processing guidance. The project is in progress.",
-    builtDetails: [
-      "YOLOv8 detection pipeline for coffee branch photographs, with five biological/visibility classes",
-      "Ripeness summaries use evaluable cherries and exclude low-visibility detections from the denominator",
-      "Harvest guidance covers selective/fly picking, processing route, and pulping timelines",
-      "Analysis history, model metadata, and live CPU/GPU runtime diagnostics",
-      "Project is in progress"
-    ],
-    techStack: ["Python", "YOLOv8", "FastAPI", "React", "TypeScript", "Vite", "Tailwind CSS", "SQLite", "SQLAlchemy", "OpenCV", "PyTorch"],
-    githubUrl: "https://github.com/adithhn12/CoffeeEstate-AI",
-    featured: true,
-    status: "In Progress",
-    repositoryVisibility: "private",
-    metrics: [
-      { label: "Status", value: "In Progress" },
-      { label: "Vision Model", value: "Fine-tuned YOLOv8" },
-      { label: "Detection Classes", value: "5 cherry maturity/visibility classes" },
-      { label: "Backend / Data", value: "FastAPI · SQLite" }
-    ],
-    architecture: {
-      inputs: ["Coffee Branch Photograph", "YOLOv8 Weights", "Estate Analysis History"],
-      coreEngine: "React/Vite Client -> FastAPI -> YOLOv8 Vision Service -> Ripeness Interpreter -> SQLite History",
-      outputs: ["Cherry Counts & Ripeness Share", "Harvest / Processing Guidance", "Model & Runtime Diagnostics"],
-      components: ["frontend/src/ — React + Vite interface", "backend/app/routes/analysis.py — analysis and history API", "backend/app/services/vision_service.py — YOLOv8 inference and maturity interpretation", "backend/app/routes/health.py — API and runtime health", "backend/app/database.py — SQLite persistence", "ml/ — training and evaluation scripts"]
-    },
-    codeSnippet: {
-      language: "yaml",
-      title: "coffee_cherry.yaml · model classes",
-      code: `# YOLOv8 coffee cherry dataset classes\nnc: 5\nnames:\n  0: Dark Brown Cherry\n  1: Green Cherry\n  2: Low Visibility / Unsure\n  3: Red Cherry\n  4: Yellow Cherry`
-    },
-    highlights: [
-      "Detects dark brown, green, low-visibility/unsure, red, and yellow cherries",
-      "Excludes low-visibility fruit from the evaluable ripeness denominator",
-      "Summarizes counts, ripeness, confidence, and maturity stage for harvest decisions",
-      "Includes analysis history and live CPU/GPU model diagnostics",
-      "In progress; the GitHub repository is private"
     ]
   }
 ];

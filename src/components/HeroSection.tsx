@@ -1,5 +1,5 @@
 import React from 'react';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import { PERSONAL_INFO, PROJECTS_DATA } from '../data/portfolioData';
 import { GithubIcon } from './GithubIcon';
 import { ArrowUpRight, Cpu, MapPin, Code, ExternalLink } from 'lucide-react';
 
@@ -91,7 +91,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onScrollToWorkbench })
                     <span>TECHNICAL OVERVIEW</span>
                   </span>
                   <span className="text-[11px] font-mono text-cyan-400 font-medium bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/30">
-                    9 PROJECTS · 1 IN PROGRESS
+                    {PROJECTS_DATA.length} PROJECTS{PROJECTS_DATA.some((p) => p.status) ? ` · ${PROJECTS_DATA.filter((p) => p.status).length} IN PROGRESS` : ' · ACTIVE'}
                   </span>
                 </div>
 

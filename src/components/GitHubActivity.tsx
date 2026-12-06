@@ -25,7 +25,7 @@ export const GitHubActivity: React.FC = () => {
               Code Repositories
             </h2>
             <p className="text-sm text-slate-400 mt-1 font-sans">
-              Project repositories on GitHub (@{PERSONAL_INFO.username}), including current in-progress work.
+              Project repositories on GitHub (@{PERSONAL_INFO.username}) across AI, systems, web, and games.
             </p>
           </div>
 

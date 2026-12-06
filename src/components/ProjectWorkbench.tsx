@@ -23,6 +23,8 @@ import { SkyRunnerSimulator } from './simulators/SkyRunnerSimulator';
 import { RetroSneaksSimulator } from './simulators/RetroSneaksSimulator';
 import { SmartSnapHybridSimulator } from './simulators/SmartSnapHybridSimulator';
 import { CoffeeEstateAISimulator } from './simulators/CoffeeEstateAISimulator';
+import { ResearchMateAISimulator } from './simulators/ResearchMateAISimulator';
+import { SchemeSathiAISimulator } from './simulators/SchemeSathiAISimulator';
 
 interface ProjectWorkbenchProps {
   externalProjectId?: string;
@@ -42,7 +44,7 @@ export const ProjectWorkbench: React.FC<ProjectWorkbenchProps> = ({ externalProj
     setActiveTab('OVERVIEW');
   }
 
-  // Filter projects by category (preserving project order: Tales of Everwood above SkyRunner)
+  // Filter projects by category (preserving curated project order)
   const filteredProjects = PROJECTS_DATA.filter(
     (p) => selectedCategory === 'ALL' || p.category === selectedCategory
   );
@@ -71,6 +73,10 @@ export const ProjectWorkbench: React.FC<ProjectWorkbenchProps> = ({ externalProj
         return <SmartSnapHybridSimulator />;
       case 'coffeeestate-ai':
         return <CoffeeEstateAISimulator />;
+      case 'researchmate-ai':
+        return <ResearchMateAISimulator />;
+      case 'schemesathi-ai':
+        return <SchemeSathiAISimulator />;
       default:
         return <div className="rounded-xl border border-slate-800 bg-slate-950 p-6 text-sm text-slate-400">An interactive preview for this project is not available yet. See the project overview and source repository for details.</div>;
     }
